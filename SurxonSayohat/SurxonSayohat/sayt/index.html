@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Surxon Sayohat — Surxondaryo bo'ylab gidlik xizmati</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <a class="logo" href="#home">Surxon <b>Sayohat</b></a>
+    <nav>
+      <a href="#home" data-i18n="navHome"></a>
+      <a href="#places" data-i18n="navPlaces"></a>
+      <a href="#top" data-i18n="navTop"></a>
+      <a href="#contact" data-i18n="navContact"></a>
+    </nav>
+    <div class="langs"><button data-lang="uz">UZ</button><button data-lang="ru">RU</button><button data-lang="en">EN</button></div>
+  </header>
+
+  <main>
+    <div id="home" class="hero">
+      <img src="rasmlar/umumiy.jpg" alt="" onerror="this.remove()">
+      <div class="sun"></div>
+      <div class="hero-text">
+        <h1 data-i18n="title"></h1>
+        <p data-i18n="intro"></p>
+        <a class="btn" href="#places" data-i18n="see"></a>
+      </div>
+      <div id="chips" class="chips"></div>
+    </div>
+
+    <section id="places">
+      <h2 data-i18n="placesTitle"></h2>
+      <p class="muted" data-i18n="placesNote"></p>
+      <div id="cards" class="grid"></div>
+    </section>
+
+    <section id="top">
+      <h2 data-i18n="topTitle"></h2>
+      <p class="muted" data-i18n="topNote"></p>
+      <div id="topList"></div>
+    </section>
+
+    <section id="contact">
+      <h2 data-i18n="contactTitle"></h2>
+      <div class="grid">
+        <a class="card" href="tel:+998934068176"><h3 data-i18n="phone"></h3><p>+998 93 406 81 76</p></a>
+        <a class="card" href="mailto:voxidovdaler@gmail.com"><h3>Gmail</h3><p>voxidovdaler@gmail.com</p></a>
+      </div>
+      <form id="form" class="card">
+        <input name="name" data-ph="fName" maxlength="100" required>
+        <input name="contact" data-ph="fContact" maxlength="100" required>
+        <textarea name="message" data-ph="fMessage" rows="5" maxlength="1000" required></textarea>
+        <button class="btn" type="submit" data-i18n="send"></button>
+        <p id="status"></p>
+      </form>
+    </section>
+  </main>
+  <button id="aiOpen" data-i18n="aiOpen"></button>
+  <div id="aiBox" hidden>
+    <div class="aiHead"><b data-i18n="aiTitle"></b><button id="aiClose" aria-label="close">✕</button></div>
+    <small data-i18n="aiNote"></small>
+    <div id="aiLog"></div>
+    <form id="aiForm"><input id="aiInput" data-ph="aiAsk" maxlength="500" required><button>➤</button></form>
+  </div>
+  <footer>© 2026 Surxon Sayohat</footer>
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
