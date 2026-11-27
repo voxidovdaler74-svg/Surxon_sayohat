@@ -55,3 +55,9 @@ footer { text-align: center; padding: 30px; color: #7a6a52; }
 #aiLog p { padding: 8px 12px; border-radius: 12px; max-width: 90%; white-space: pre-wrap; overflow-wrap: anywhere; }
 #aiLog .me { align-self: flex-end; background: #0b8f93; color: #fff; } #aiLog .ai { align-self: flex-start; background: #f3ead8; }
 #aiForm { display: flex; margin: 0; gap: 6px; } #aiForm input { min-width: 0; flex: 1; } #aiForm button { padding: 0 16px; border: 0; border-radius: 8px; background: #c4661f; color: #fff; cursor: pointer; }
+.tour h3 { margin: 24px 0 12px; } .tour ul { margin: 12px 0 20px 20px; }
+.gallery { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.gallery img { width: 100%; height: 220px; object-fit: cover; border-radius: 14px; }
+#orderForm[hidden] { display: none; }
+#orderForm { scroll-margin-top: 90px; }
+.pay { padding: 16px; background: #f3ead8; border-radius: 12px; } .pay strong { font-size: 1.35rem; }

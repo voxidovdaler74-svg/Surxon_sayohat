@@ -1,8 +1,10 @@
 # Surxon Sayohat: sayt + Telegram admin bot. Qo'shimcha kutubxona kerak emas.
+import base64
 import json
 import os
 import threading
 import time
+import uuid
 import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -17,8 +19,9 @@ PLACES = [
     ("zarautsoy", "Zarautsoy"), ("kampirtepa", "Kampirtepa"),
 ]
 MARK = "SURXON_DATA "  # Telegramda qadalgan zaxira xabar belgisi
-HELP = ("Buyruqlar:\n/turlar - ro'yxat\n/narx 1 200000 - 1-tur narxi (so'm)\n"
-        "/soat 1 5 - 1-tur davomiyligi (soat)\n0 yozilsa: kelishiladi")
+HELP = ("Buyruqlar:\n/turlar - narxlar ro'yxati\n/narx 1 yarim 150000 - 1-joy yarim kunlik narxi\n"
+        "/narx 1 kun 250000 - 1-joy 1 kunlik narxi\n0 yozilsa: kelishiladi (onlayn sotilmaydi)")
+PACKAGES = {"yarim": "Yarim kunlik", "kun": "1 kunlik"}
 
 
 def read_env():
@@ -48,12 +51,18 @@ Joylar: Sangardak sharsharasi (Sariosiyo tumani), Boysun tog'lari, Fayoztepa (Te
 buddaviy ibodatxona), Qirqqiz qal'asi (Termiz atrofi), Sulton Saodat majmuasi (Termiz),
 Jarqo'rg'on minorasi, Zarautsoy qoyatosh rasmlari (Sherobod tomondagi Ko'hitang tog'lari),
 Kampirtepa qadimiy shahri (Amudaryo bo'yi)."""
-tours = {}  # {"sangardak": {"narx": 200000, "soat": 5}}
+CARD_NUMBER = env.get("CARD_NUMBER", "")
+CARD_OWNER = env.get("CARD_OWNER", "")
+tours = {}  # {"sangardak": {"yarim": 150000, "kun": 250000}}
+order_times = []
 sent_times = []
 
-FILES = {"/": "index.html", "/index.html": "index.html", "/style.css": "style.css", "/script.js": "script.js"}
+FILES = {"/": "index.html", "/index.html": "index.html", "/style.css": "style.css", "/script.js": "script.js",
+         "/data.js": "data.js", "/tour.html": "tour.html", "/tour.js": "tour.js"}
 for name in ["umumiy"] + [p[0] for p in PLACES]:
     FILES[f"/rasmlar/{name}.jpg"] = f"rasmlar/{name}.jpg"
+    for n in range(1, 6):  # tur sahifasidagi rasmlar: boysun-1.jpg ... boysun-5.jpg
+        FILES[f"/rasmlar/{name}-{n}.jpg"] = f"rasmlar/{name}-{n}.jpg"
 TYPES = {"html": "text/html; charset=utf-8", "css": "text/css; charset=utf-8",
          "js": "text/javascript; charset=utf-8", "jpg": "image/jpeg"}
 
@@ -105,6 +114,30 @@ def ask_model(model, question):
     return "".join(part.get("text", "") for part in parts).strip()
 
 
+def send_file(filename, content, caption):
+    """Chekni admin chatiga fayl qilib yuboradi."""
+    boundary = uuid.uuid4().hex
+    body = b""
+    for key, value in (("chat_id", CHAT_ID), ("caption", caption)):
+        body += f'--{boundary}\r\nContent-Disposition: form-data; name="{key}"\r\n\r\n{value}\r\n'.encode()
+    body += (f'--{boundary}\r\nContent-Disposition: form-data; name="document"; filename="{filename}"\r\n'
+             "Content-Type: application/octet-stream\r\n\r\n").encode()
+    body += content + f"\r\n--{boundary}--\r\n".encode()
+    request = urllib.request.Request(
+        f"https://api.telegram.org/bot{TOKEN}/sendDocument", data=body,
+        headers={"Content-Type": f"multipart/form-data; boundary={boundary}"})
+    with urllib.request.urlopen(request, timeout=60) as response:
+        return json.load(response)
+
+
+def file_type(content):
+    """Fayl turini nomidan emas, ichidan aniqlaydi."""
+    for start, ext in ((b"\xff\xd8\xff", "jpg"), (b"\x89PNG", "png"), (b"%PDF", "pdf")):
+        if content.startswith(start):
+            return ext
+    return None
+
+
 def load_tours():
     """Server qayta yonganda narxlarni qadalgan xabardan tiklaydi."""
     pinned = telegram("getChat", {"chat_id": CHAT_ID})["result"].get("pinned_message", {})
@@ -123,7 +156,7 @@ def tour_list():
     lines = []
     for number, (key, title) in enumerate(PLACES, 1):
         tour = tours.get(key, {})
-        lines.append(f"{number}. {title}: {tour.get('soat') or '-'} soat, {tour.get('narx') or '-'} so'm")
+        lines.append(f"{number}. {title}: yarim kunlik {tour.get('yarim') or 'kelishiladi'}, 1 kunlik {tour.get('kun') or 'kelishiladi'}")
     return "\n".join(lines)
 
 
@@ -141,17 +174,18 @@ def handle_message(message):
     command = parts[0].lower()
     if command == "/turlar":
         say(chat_id, tour_list())
-    elif command in ("/narx", "/soat") and len(parts) >= 3:
+    elif command == "/narx" and len(parts) >= 4:
         try:
             number = int(parts[1])
-            value = int("".join(parts[2:]))  # "200 000" ham qabul qilinadi
-            if not 1 <= number <= len(PLACES) or value < 0 or value > 10**9:
+            package = parts[2].lower()
+            value = int("".join(parts[3:]))  # "200 000" ham qabul qilinadi
+            if not 1 <= number <= len(PLACES) or package not in PACKAGES or not 0 <= value <= 10**9:
                 raise ValueError
         except ValueError:
-            say(chat_id, "Raqam noto'g'ri.\n" + HELP)
+            say(chat_id, "Noto'g'ri yozildi.\n" + HELP)
             return
         key, title = PLACES[number - 1]
-        tours.setdefault(key, {})[command[1:]] = value
+        tours.setdefault(key, {})[package] = value
         save_tours()
         say(chat_id, f"Saqlandi: {title}\n{tour_list()}")
     else:
@@ -190,6 +224,10 @@ class Site(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = self.path.split("?")[0]
+        if path == "/payment":
+            data = {"card": CARD_NUMBER, "owner": CARD_OWNER}
+            self.reply(200, json.dumps(data).encode(), "application/json")
+            return
         if path == "/tours":
             self.reply(200, json.dumps(tours).encode(), "application/json")
             return
@@ -223,7 +261,43 @@ class Site(BaseHTTPRequestHandler):
             return
         self.reply(200, json.dumps({"answer": text}).encode(), "application/json")
 
+    def order(self):
+        now = time.time()
+        order_times[:] = [t for t in order_times if now - t < 600]
+        if len(order_times) >= 15:
+            self.reply(429)
+            return
+        order_times.append(now)
+        try:
+            length = int(self.headers.get("Content-Length", 0))
+            if not 0 < length <= 7_000_000:
+                raise ValueError("Fayl juda katta")
+            data = json.loads(self.rfile.read(length))
+            key, package = str(data["place"]), str(data["package"])
+            title = dict(PLACES)[key]
+            price = tours.get(key, {}).get(package)  # narx brauzerdan emas, serverdan olinadi
+            if package not in PACKAGES or not price or not CARD_NUMBER:
+                raise ValueError("Paket sotuvda emas")
+            name, phone, date = (str(data[k]).strip()[:100] for k in ("name", "phone", "date"))
+            content = base64.b64decode(data["file"], validate=True)
+            ext = file_type(content)
+            if not (name and phone and date) or not ext or len(content) > 5_000_000:
+                raise ValueError("Ma'lumot yoki fayl noto'g'ri")
+            number = uuid.uuid4().hex[:6].upper()
+            caption = (f"YANGI BUYURTMA {number}\n{title} - {PACKAGES[package]}\nNarx: {price} so'm\n"
+                       f"Sana: {date}\nIsm: {name}\nTelefon: {phone}\n"
+                       "Pul tushganini bank ilovasida tekshiring!")
+            send_file(f"chek-{number}.{ext}", content, caption)
+        except Exception as error:
+            print("Buyurtma xatosi:", error, flush=True)
+            self.reply(500)
+            return
+        self.reply(200, json.dumps({"number": number}).encode(), "application/json")
+
     def do_POST(self):
+        if self.path == "/order" and self.headers.get("Content-Type") == "application/json":
+            self.order()
+            return
         if self.path == "/ask" and self.headers.get("Content-Type") == "application/json":
             self.answer()
             return

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Surxon Sayohat — tur</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <a class="logo" href="index.html">Surxon <b>Sayohat</b></a>
+    <div class="langs"><button data-lang="uz">UZ</button><button data-lang="ru">RU</button><button data-lang="en">EN</button></div>
+  </header>
+  <section class="tour">
+    <a id="back" href="index.html#places" data-i18n="back"></a>
+    <h2 id="name"></h2>
+    <p id="text"></p>
+    <ul id="facts"></ul>
+    <div id="gallery" class="gallery"></div>
+    <h3 data-i18n="packages"></h3>
+    <div id="packs" class="grid"></div>
+
+    <form id="orderForm" class="card" hidden>
+      <h3 id="chosen"></h3>
+      <div class="pay">
+        <p data-i18n="payHow"></p>
+        <strong id="card"></strong> <button type="button" id="copy" data-i18n="copy"></button>
+        <p id="owner"></p>
+      </div>
+      <input name="name" data-ph="fName" maxlength="100" required>
+      <input name="phone" type="tel" data-ph="phone" maxlength="100" required>
+      <label><span data-i18n="date"></span><input name="date" type="date" required></label>
+      <label><span data-i18n="receipt"></span><input name="receipt" type="file" accept=".jpg,.jpeg,.png,.pdf" required></label>
+      <button class="btn" type="submit" data-i18n="upload"></button>
+      <p id="status"></p>
+    </form>
+  </section>
+  <script src="data.js"></script>
+  <script src="tour.js"></script>
+</body>
+</html>
