@@ -1,0 +1,63 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { font-family: "Segoe UI", system-ui, sans-serif; background: #fbf4e6; color: #2d2418; line-height: 1.6; overflow-x: hidden; }
+a { color: inherit; text-decoration: none; }
+header { position: fixed; inset: 0 0 auto 0; z-index: 10; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 5%; background: rgba(251,244,230,.94); box-shadow: 0 2px 12px #0001; }
+.logo { font-size: 1.3rem; font-weight: 700; } .logo b { color: #0b8f93; }
+nav { display: flex; flex-wrap: wrap; gap: 20px; font-weight: 600; } nav a:hover { color: #0b8f93; }
+.langs button { margin-left: 4px; padding: 4px 8px; border: 1px solid #0b8f93; border-radius: 6px; background: none; color: #0b6e72; cursor: pointer; }
+.langs button.active { background: #0b8f93; color: #fff; }
+.hero { position: relative; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 32px; padding: 130px 20px 50px; text-align: center; color: #fff; overflow: hidden; background: linear-gradient(160deg, #07565f, #0b8f93 45%, #d99a45); }
+.hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(.5); animation: zoom 18s ease-in-out infinite alternate; }
+.hero-text, .chips { position: relative; max-width: 800px; animation: rise 1s both; }
+.sun { position: absolute; top: 110px; right: 8%; width: 110px; height: 110px; border-radius: 50%; background: #ffd36b; box-shadow: 0 0 70px #ffd36b; opacity: .8; animation: float 6s ease-in-out infinite; }
+h1 { font-size: clamp(2.2rem, 6vw, 4rem); line-height: 1.15; margin-bottom: 16px; text-shadow: 0 3px 12px #0006; }
+.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.chips a { padding: 7px 14px; border-radius: 20px; background: #ffffff26; border: 1px solid #fff6; }
+.chips a:hover { background: #ffffff55; }
+.btn { display: inline-block; margin-top: 20px; padding: 11px 26px; border: 0; border-radius: 30px; background: #c4661f; color: #fff; font: inherit; cursor: pointer; transition: transform .3s; }
+.btn:hover { transform: translateY(-3px); }
+section { max-width: 1150px; margin: 0 auto; padding: 100px 20px 30px; }
+h2 { font-size: 2rem; color: #07565f; }
+.muted { color: #7a6a52; margin-bottom: 24px; }
+.grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+.card { display: block; background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 6px 20px #6b4a1a1a; overflow-wrap: anywhere; scroll-margin-top: 130px; }
+.place { display: flex; flex-direction: column; padding: 0; overflow: hidden; transition: transform .3s; }
+.place:hover { transform: translateY(-6px); }
+.place .body { padding: 18px; display: flex; flex-direction: column; flex: 1; }
+.place .btn { margin-top: auto; align-self: flex-start; }
+.pic { position: relative; height: 170px; display: grid; place-items: center; font-size: 3.5rem; background: linear-gradient(135deg, #0b8f93, #e0b268); }
+.pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.info { margin: 12px 0; font-weight: 600; color: #0b6e72; }
+.top { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 24px; background: #07565f; color: #fff; border-radius: 20px; overflow: hidden; }
+.top:nth-child(even) .pic { order: 2; }
+.top .pic { height: auto; min-height: 240px; }
+.top div:last-child { padding: 30px; } .top strong { font-size: 2.5rem; color: #ffd36b; }
+form { display: grid; gap: 12px; margin-top: 20px; }
+input, textarea { width: 100%; padding: 12px; font: inherit; border: 1px solid #d8c7a5; border-radius: 8px; }
+form .btn { margin: 0; justify-self: start; }
+footer { text-align: center; padding: 30px; color: #7a6a52; }
+.js .reveal { opacity: 0; translate: 0 35px; transition: opacity .7s, translate .7s, transform .3s; }
+.js .reveal.show { opacity: 1; translate: 0 0; }
+@keyframes zoom { to { transform: scale(1.12); } }
+@keyframes float { 50% { translate: 0 -20px; } }
+@keyframes rise { from { opacity: 0; translate: 0 30px; } }
+@media (max-width: 700px) {
+  header { justify-content: center; } nav { order: 3; width: 100%; justify-content: center; gap: 14px; font-size: .9rem; }
+  .top { grid-template-columns: 1fr; } .top:nth-child(even) .pic { order: 0; } .sun { width: 60px; height: 60px; top: 130px; }
+}
+#aiOpen { position: fixed; right: 18px; bottom: 18px; z-index: 20; padding: 12px 20px; border: 0; border-radius: 30px; background: #0b8f93; color: #fff; font: inherit; cursor: pointer; box-shadow: 0 6px 20px #0004; }
+#aiBox { position: fixed; right: 18px; bottom: 80px; z-index: 20; width: min(360px, calc(100vw - 36px)); height: min(460px, 70vh); display: flex; flex-direction: column; gap: 8px; padding: 14px; background: #fff; border-radius: 16px; box-shadow: 0 10px 40px #0005; }
+#aiBox[hidden] { display: none; }
+.aiHead { display: flex; justify-content: space-between; } .aiHead button { border: 0; background: none; cursor: pointer; font-size: 1.1rem; }
+#aiBox small { color: #7a6a52; }
+#aiLog { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+#aiLog p { padding: 8px 12px; border-radius: 12px; max-width: 90%; white-space: pre-wrap; overflow-wrap: anywhere; }
+#aiLog .me { align-self: flex-end; background: #0b8f93; color: #fff; } #aiLog .ai { align-self: flex-start; background: #f3ead8; }
+#aiForm { display: flex; margin: 0; gap: 6px; } #aiForm input { min-width: 0; flex: 1; } #aiForm button { padding: 0 16px; border: 0; border-radius: 8px; background: #c4661f; color: #fff; cursor: pointer; }
+.tour h3 { margin: 24px 0 12px; } .tour ul { margin: 12px 0 20px 20px; }
+.gallery { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+.gallery img { width: 100%; height: 220px; object-fit: cover; border-radius: 14px; }
+#orderForm[hidden] { display: none; }
+#orderForm { scroll-margin-top: 90px; }
+.pay { padding: 16px; background: #f3ead8; border-radius: 12px; } .pay strong { font-size: 1.35rem; }

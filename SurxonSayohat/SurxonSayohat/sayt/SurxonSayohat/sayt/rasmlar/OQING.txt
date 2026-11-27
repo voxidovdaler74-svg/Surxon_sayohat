@@ -1,0 +1,10 @@
+Rasmlarni shu nomlar bilan qo'ying (kichik harflarda, .jpg):
+umumiy.jpg    - bosh sahifa rasmi
+sangardak.jpg
+boysun.jpg
+fayoztepa.jpg
+qirqqiz.jpg
+sulton.jpg
+minora.jpg
+zarautsoy.jpg
+kampirtepa.jpg
